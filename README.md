@@ -57,12 +57,13 @@ Then, in any Claude Code session: `/clone-an-imposter build a stand-in for <name
 
 ## What you get
 
-For each colleague, two private files in `~/.claude/skills/imposter-<name>/`:
+For each colleague, three private files in `~/.claude/skills/imposter-<name>/`:
 
 | File | What it holds |
 |---|---|
 | `SKILL.md` | The `/imposter-<name>` command: read the profile, classify the question, check live state, answer, add the stand-in footer; or pre-read a draft you are about to send them |
-| `profile.md` | Who they are, what they own, what is not theirs and who to ask instead, how they reason, read-only live checks, voice, an impersonation brief, how to ask them, open questions, where the stand-in is weakest, fixed test questions |
+| `profile.md` | Who they are, what they own, what is not theirs and who to ask instead, how they reason, read-only live checks, voice, an impersonation brief, how to ask them, open questions, where the stand-in is weakest |
+| `tests.md` | The answer key the stand-in never opens: four fixed questions with the answers you expect (live-state answers name the check, never a value), and the result of the blind task test |
 
 Every claim in the profile carries a dated quote or a log line; anything else is marked **inferred**.
 
@@ -74,8 +75,8 @@ Every claim in the profile carries a dated quote or a log line; anything else is
 | 2. Read | One reader per source, each returning the same five lists: does, does not, good questions, deflected, tone | 30–45 min |
 | 3. Merge | A fresh agent merges the lists, keeping disagreements between sources visible | 10 min |
 | 4. Check | Evidence check (is every quote real and dated?) and fairness check (would they call it unfair?) | 15 min |
-| 5. Write | The two files | 10 min |
-| 6. Test | Three questions you already know the answer to, saved and re-asked after every refresh | 5 min |
+| 5. Write | The three files | 10 min |
+| 6. Test | A blind test: the stand-in and a generic "<role> at <kind of company>" answer the same real ask, and a grader who cannot tell them apart counts the points only someone who knows the person could make, then checks each against the evidence. The stand-in must clearly win, with nothing made up. Then four fixed questions, re-asked after every refresh, including one no source covers | 30 min |
 
 ## Ground rules the skill enforces
 
@@ -96,14 +97,16 @@ Every claim in the profile carries a dated quote or a log line; anything else is
 
 - Claude Code with a chat connector (Slack or Teams), or exported chats saved as files.
 - Read access to at least one work log you both appear in.
-- Subagents (the Agent tool) make step 2 faster, but you can also read the sources one at a time.
+- Subagents (the Agent tool) make step 2 faster, but you can also read the sources one at a time. The step 6 blind test needs them (or separate `claude -p` runs).
 
 ## Related
 
 - [no-ask-left-behind](https://github.com/wan-huiyan/no-ask-left-behind): its `imposter-client` skill builds AI clients for *client* people and uses them to review a deliverable before the client sees it. Several ideas here came from it.
+- [nuwa-skill](https://github.com/alchaincyf/nuwa-skill) distils stand-ins for public figures. Step 6 builds on its validation playbook: the blind comparison with a generic answer, the two-pass grading and the boundary question.
 
 ## Version history
 
+- **0.4.0** (2026-12-08): step 6 builds on nuwa-skill's validation playbook. A blind task test against a generic answer (one fabricated case or quote fails it), a boundary question no source covers, and the test questions moved out of `profile.md` into `tests.md`, which the stand-in never opens. Live-state expected answers name the check, never a dated value. Optional dated case cards in "How they reason".
 - **0.3.0** (2026-11-26): renamed from `imposter-colleague`. From `imposter-client`: raw transcripts over AI summaries, an impersonation brief in the profile, fixed test questions re-asked after each refresh, a backup before each refresh, pre-reading a draft in a fresh subagent, reader count and tier stated before launching.
 - **0.2.0** (2026-11-25): first shared version. Steps for someone new, ground rules on consent and privacy, examples from a pilot stand-in for a data engineer.
 

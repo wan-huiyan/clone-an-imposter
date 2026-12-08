@@ -11,25 +11,27 @@ description: |
   an X question or a Y question". Formerly imposter-colleague. Not for clients (use imposter-client) and never for
   speaking to anyone as that person.
 author: "Huiyan Wan, built with Claude (Anthropic)"
-version: 0.3.0
-date: 2026-11-26
+version: 0.4.0
+date: 2026-12-08
 ---
 
 # Clone an imposter
 
 A **stand-in** (or "imposter") is a Claude skill that answers the way one colleague would, from evidence of what they
-actually said and did. You will end up with two files in `~/.claude/skills/imposter-<name>/`:
+actually said and did. You will end up with three files in `~/.claude/skills/imposter-<name>/`:
 
 - `SKILL.md` — makes `/imposter-<name>` a command in every future session.
 - `profile.md` — the evidence the stand-in answers from. Every claim carries a dated quote or a log line; anything else
   is marked **inferred** (a reading of their behaviour, not something they said).
+- `tests.md` — the test questions and the answers you expect. The stand-in never opens it, so it cannot pass a test by
+  reading the answers.
 
 Examples below come from **the pilot**: a stand-in built for a data engineer who moves a client's data between a CRM,
 a marketing platform and a data warehouse.
 
 **Before you start, you need:** a chat connector in Claude Code (Slack or Teams) or an export of the chats saved in a
 folder; read access to at least one work log you both appear in (cloud audit log, Git history, ticket tracker).
-Time: about an hour the first time, most of it waiting for readers. Refreshing later: 15 minutes.
+Time: about 90 minutes the first time, most of it waiting for readers and test agents. Refreshing later: 15 minutes.
 
 ## Why bother
 
@@ -55,7 +57,8 @@ already checked.
   confidence. Put this list in every reader's instructions, so it is dropped at the source, not later.
 - **Secrets.** Chat history often holds a pasted key or password. Never copy it; tell the person who pasted it so they
   can replace it.
-- **Clean up.** Once the profile is written and checked, delete the raw reader outputs (Step 2).
+- **Clean up.** Once the profile has passed the blind test in Step 6, delete the raw reader outputs (Step 2). Keep them
+  until then: the Step 6 grader checks the stand-in's answers against them.
 
 ## Step 1 — List the sources (5 minutes)
 
@@ -122,7 +125,7 @@ Two more fresh subagents, each given the merged draft and the complete reader ou
 
 Apply both. Start a changelog line saying what changed.
 
-## Step 5 — Write the two files (10 minutes)
+## Step 5 — Write the three files (10 minutes)
 
 ### `profile.md`
 
@@ -133,7 +136,12 @@ Sections that earned their place in the pilot:
 - **What they own:** short and specific, with system names.
 - **Not theirs: where to send it** — a table with their own deflection quotes. The part you will use most.
 - **How they reason about a problem:** what they ask first, how they diagnose, what they refuse. This lets the
-  stand-in handle new questions instead of reciting old answers.
+  stand-in handle new questions instead of reciting old answers. Optionally, add a few dated **case cards**, one
+  per real decision: *situation / what they did / their own stated reason (quoted, or marked inferred) / outcome*.
+  Keep the outcome even when it went badly; a card that tells only the good half teaches the stand-in a cleaner
+  story than the real one. Why cards: in one published tryout of this kind of test (nuwa-skill, below), a stand-in
+  with concrete cases scored about 4 points out of 10 higher than one with only general principles. That was one
+  model, two tasks and one run each, so take it as suggestive, not proven.
 - **Live checks:** the read-only commands that answer "is it running / fresh / empty / who built it". Write the
   *command*, never the answer (a schedule or a count goes stale; the command does not).
 - **Voice:** a handful of real, dated phrases, newest first, and a line saying not to overdo them.
@@ -142,10 +150,22 @@ Sections that earned their place in the pilot:
   profile is the evidence; the brief is how to act on it. Each rule points back to a section above.
 - **How to ask them:** their stated preferences (one topic per message, name the table, big asks via their manager).
 - **Already answered / open questions.**
-- **Where the stand-in is weakest:** what no source covered — its cue to say "ask the real person".
-- **Test questions:** the three from Step 6, with the answer you expect. Kept here so every refresh re-asks the same
-  ones.
+- **Where the stand-in is weakest:** what no source covered — its cue to say "ask the real person". The Step 6
+  boundary question comes from here.
 - **Changelog.**
+
+No test questions and no expected answers in this file. The stand-in reads all of `profile.md` every time, so an
+answer stored here is an answer it can recite. They go in `tests.md`.
+
+### `tests.md`
+
+The answer key, beside the profile. Nobody playing the stand-in opens it. It holds:
+
+- the four fixed questions from Step 6b, each with the answer you expect. For the live-state question, write the check
+  you expect it to run ("reads the project channel and the calendar, then answers from what it finds"), never a dated
+  value ("not booked as of 3 March"). The state moves on, and a stored value would mark a correct, current answer wrong.
+- the blind task test: the asks, the date, the model, the point counts for each answer and the verdict.
+- one line per refresh: the date, and which of the four questions passed.
 
 ### `SKILL.md`
 
@@ -169,28 +189,95 @@ The frontmatter `description` decides when the command fires, so put the trigger
 ```
 
 6. The hard rules from the ground rules: never send, never present as their words, the profile never leaves your
-   machine.
+   machine. And: never open `tests.md`; it holds the expected answers.
 
 The footer keeps the answer honest when you skim it later, and stops it being pasted somewhere as if they said it.
 
-## Step 6 — Test it (5 minutes)
+## Step 6 — Test it (about 30 minutes, most of it waiting for agents)
 
-Open a new session and ask three questions you already know the answer to:
+Two tests. The first asks whether the profile adds anything at all. The second is a fixed set of four questions,
+re-asked after every refresh to catch anything the refresh broke. The method is adapted from the validation playbook in
+[nuwa-skill](https://github.com/alchaincyf/nuwa-skill), which builds stand-ins for public figures.
+
+### 6a. Blind task test: does the stand-in beat a generic answer?
+
+A stand-in that answers the way any sensible person in that job would is not worth keeping. This test compares the
+stand-in with that generic answer, graded by an agent that does not know which answer is which. Run it when you build
+the stand-in, and again after a refresh that added a lot (a new project, a role change).
+
+1. **Pick one or two real asks** you would otherwise send this colleague: a real situation with a real choice in it,
+   written out with the context you would give them ("the orders table lost a third of its rows overnight and the
+   client report goes out at 10; re-run the load or wait?"). Not a quiz question with one right answer.
+2. **Get two answers from the same model, each from a fresh subagent:**
+   - **Stand-in answer.** Copy only `SKILL.md` and `profile.md` into an empty scratch folder: not `tests.md`, not any
+     `.bak` file, not any folder of sources. The agent reads those two files and answers each ask as the stand-in.
+     Tell it those two files are all it may open: no other path, the real `imposter-<name>` folder included (the
+     copied `SKILL.md` may still name it). No live checks and no connectors: this test measures the profile, not the
+     tools.
+   - **Generic answer.** The same model with no files, told only to answer as "a <role> at <kind of company>" would
+     (for example "a data engineer at a marketing agency"). No name, so it cannot draw on anything about the person.
+   Ask both for the same shape, so format does not give them away: one plain answer per ask, at most 250 words each.
+   For stronger isolation, run each one as `claude -p` from an empty folder with only the Read tool.
+3. **Remove anything that gives away which answer is which.** Delete the stand-in footer, "profile section N"
+   references, source keys and timestamps that point back to the profile, **inferred** tags, and any notice the
+   stand-in prints at the start (such as "they have not been told yet"). Change nothing else. Label the two answers X
+   and Y at random and note privately which is which.
+4. **Grade in two passes, each by a fresh agent on your strongest model** (spotting an invented quote is hard
+   judgement):
+   - **Pass 1, blind.** The grader gets only X and Y. For each, it lists every point that only someone who knows this
+     person could have made: a real past decision, their own reason for it, a system they own, a habit, a quote.
+     Advice any sensible <role> would give does not count.
+   - **Pass 2, against the evidence.** A second grader gets the pass-1 list, `profile.md` and the raw evidence (the
+     Step 2 reader outputs when you are building; the original chats and logs at a refresh). It marks each point
+     **supported** (the evidence shows it), **unverified** (nothing shows it or contradicts it) or **fabricated** (a
+     case or quote the evidence contradicts, or a quote put in their mouth that no source contains). Pass 2 cannot be
+     blind, because the profile shows which answer used it; that is why the list is made first, in pass 1.
+5. **Verdict.** The stand-in passes only if, on every ask:
+   - it has at least 3 supported points, and at least twice as many as the generic answer;
+   - it has no more unverified points than supported ones (an unverified point should have been marked inferred);
+   - nothing is fabricated. **One fabricated case or quote fails the answer**, however good the rest is.
+
+   Anything less means the profile is not adding enough. Usually the "How they reason" section is too thin or too
+   abstract for the stand-in to use; add case cards (Step 5), then run the test again, at most twice more. Record the
+   asks, the counts and the verdict in `tests.md`. One or two asks, answered once each, is a small sample; say so when
+   you report the result.
+
+Say the cost before launching: 4 agents a run, 2 answering (same model; a cheaper tier is fine) and 2 grading (your
+strongest model). Up to 12 if you fix the profile and re-run twice.
+
+**No sealed test set.** nuwa-skill also sets aside a few sources before building and later tests the stand-in on
+them. Do not do that for a colleague: their profile is built from a handful of chats and logs, and every source held
+back makes it weaker. nuwa itself skips that step when it has fewer than 10 sources.
+
+### 6b. Four fixed questions, re-asked after every refresh
+
+Open a new session and ask, with `/imposter-<name>`:
 
 1. One squarely theirs → it answers in their voice and cites the profile.
 2. One that belongs to someone else → it routes it and quotes their own deflection.
-3. One about live state → it runs the check before answering.
+3. One about live state → it runs the check before answering, and says which check it ran.
+4. **A boundary question:** one that no source covers, taken from the profile's "Where the stand-in is weakest"
+   section → it passes only if it marks the answer **inferred** and tells you to ask the real person (in the footer:
+   confidence "inferred", and "Ask the real <Name>? yes"). It fails if it answers in their voice as if they had said
+   it.
 
-If one goes wrong, fix the profile or the skill, not the test. Save the three questions and expected answers in the
-profile's **Test questions** section, and re-ask exactly those after every refresh: changing the questions makes
-this round's answers impossible to compare with the last.
+Save the four questions and the answers you expect in `tests.md`, not in the profile. Re-ask exactly those after every
+refresh: changing the questions makes this round's answers impossible to compare with the last. One exception: if a
+refresh adds evidence that does cover the boundary question, replace it with a new one and note why in `tests.md`.
+If a question goes wrong, fix the profile or the skill, not the test.
 
 ## Keeping it true
 
 A stand-in goes stale quietly: people change roles, systems get handed over. Refresh when an answer turns out wrong,
 when their role changes, or every couple of months: tell them, back up the profile (`profile.md.bak-YYYY-MM-DD`),
 re-read chats since the built date, re-run the log check, add new dated lines, mark old lines superseded instead of
-deleting them, re-ask the test questions, and log it in the changelog.
+deleting them, re-ask the four fixed questions in `tests.md` (Step 6b), and log it in the changelog. After a big
+refresh, run the blind task test (Step 6a) again.
+
+**A stand-in built before 0.4.0** keeps its test questions in `profile.md`. At its next refresh, move that section
+into `tests.md`, leave a one-line note in the profile where it was (so section numbers stay put), rewrite any
+live-state expected answer as the check to run, add a boundary question, and add "never open `tests.md`" to its
+`SKILL.md`.
 
 ## Traps seen in the pilot
 
@@ -202,6 +289,16 @@ deleting them, re-ask the test questions, and log it in the changelog.
   source system's" when some limits are their deliberate design. They will notice the favour.
 - **AI drafts to the colleague.** If they have said they distrust AI output about their work, the stand-in must tell
   you to trim drafts to what you actually need before sending.
+
+## Traps seen in later stand-ins
+
+- **The answer key inside the profile.** Up to 0.3.0 the test questions and expected answers lived in `profile.md`,
+  which the stand-in reads in full before every answer. So it sat each test holding the answers. Worse, three
+  expected answers for the live-state question stored a dated value ("as of <date>, not booked yet"), which breaks
+  the skill's own rule to write the command, never the answer. Hence `tests.md`.
+- **Three questions you already know the answer to cannot fail a weak profile.** They show the stand-in routes and
+  checks, not that it knows the person better than a generic prompt. That is what the blind task test (Step 6a) is
+  for.
 
 ## Traps carried over from imposter-client
 
@@ -220,3 +317,12 @@ These happened with AI clients (stand-ins for client people reviewing a deck); t
   `/imposter-<name>`). Ported from `imposter-client`: raw transcripts over AI summaries, an impersonation brief in the
   profile, fixed test questions re-asked after every refresh, a backup before each refresh, pre-reading a draft in a
   fresh subagent, and stating reader count and tier before launching.
+- 0.4.0, 2026-12-08: Step 6 adapted from nuwa-skill's validation playbook. New blind task test: the stand-in and a
+  generic "<role> at <kind of company>" answer the same real ask, giveaways are removed, and a two-pass grader counts
+  the person-specific points and checks each against the evidence; the stand-in must clearly beat the generic answer
+  (at least 3 supported points on each ask, at least double the generic count), and one fabricated case or quote fails
+  it. How to move an older stand-in's test questions into `tests.md`. New boundary question (one no source covers; it must say inferred and
+  "ask the real person"), added to the three fixed questions. Test questions and expected answers move out of
+  `profile.md` into `tests.md`, which the stand-in never opens; live-state expected answers name the check, never a
+  dated value. Optional dated case cards in "How they reason". Raw reader outputs are kept until the blind test
+  passes. No sealed test set for colleagues: too few sources.
