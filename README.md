@@ -1,12 +1,19 @@
 # clone-an-imposter
 
-A Claude Code skill that builds a private AI stand-in for one colleague you work with often, from evidence of what
-they actually said and did. The stand-in becomes its own command, `/imposter-<name>`.
+**Before you interrupt a busy colleague: is this question theirs, and can you check it yourself?**
 
-> **Renamed in 0.3.0.** `imposter-colleague` is now `clone-an-imposter`. The stand-ins it builds keep their
-> `/imposter-<name>` names. If you installed the plugin before, remove the old one first: `claude plugin uninstall
-> imposter-colleague@wan-huiyan-imposter-colleague`, then `claude plugin marketplace remove wan-huiyan-imposter-colleague`,
-> then install as below. `marketplace add` alone keeps the old cached name.
+A Claude Code skill that builds a private AI stand-in for one colleague you work with often, from what they actually
+said and did. Ask the stand-in first: it says whether the question is theirs or someone else's, runs a read-only check
+when live state matters, and drafts the ask the way they like to get it. For people who depend on a busy colleague,
+have a long chat history with them, and work somewhere that allows this.
+
+**The check:** each stand-in is tested blind against a generic answer for the same job (Step 6 below). If it does not
+clearly win, the skill says to send new judgement calls to the real person. No success rate is published here, because
+the stand-ins this was developed on are private.
+
+> **Check your workplace policy first.** This writes a profile of a named person from their messages. Your employer's
+> rules and privacy law where you work may restrict that. The skill's rules also ask you to tell the colleague before
+> you build it, and to stop if they say no. Cloud audit logs are not read unless you ask for it.
 
 [![Tests](https://github.com/wan-huiyan/clone-an-imposter/actions/workflows/test.yml/badge.svg)](https://github.com/wan-huiyan/clone-an-imposter/actions/workflows/test.yml)
 ![license](https://img.shields.io/badge/license-MIT-blue)
@@ -23,11 +30,14 @@ engineer who imported it), or you could answer them yourself with one command th
 built from their real words filters those out. The questions that are left reach them the way they like: one topic, the
 exact table, what you already checked.
 
+A stand-in is only as good as its evidence. A check against reading notes cannot catch a mistake the notes already
+hold, so the skill opens the original message or transcript behind every past decision before it trusts one.
+
 ## Quick start
 
 ```
 You:    /clone-an-imposter build a stand-in for Sam, our data engineer
-Claude: Lists the sources (your DM with Sam, the project channel, the cloud audit log),
+Claude: Lists the sources (your DM with Sam, the project channel, the Git history),
         reads each one, merges them, checks every quote, and writes
         ~/.claude/skills/imposter-sam/SKILL.md + profile.md
 
@@ -49,9 +59,14 @@ claude plugin install clone-an-imposter@wan-huiyan-clone-an-imposter
 **Manual copy**
 
 ```bash
-git clone https://github.com/wan-huiyan/clone-an-imposter.git /tmp/clone-an-imposter
-cp -R /tmp/clone-an-imposter/plugins/clone-an-imposter/skills/clone-an-imposter ~/.claude/skills/
+git clone --depth 1 https://github.com/wan-huiyan/clone-an-imposter.git /tmp/clone-an-imposter
+mkdir -p ~/.claude/skills && cp -R /tmp/clone-an-imposter/plugins/clone-an-imposter/skills/clone-an-imposter ~/.claude/skills/clone-an-imposter
 ```
+
+**Renamed in 0.3.0.** `imposter-colleague` is now `clone-an-imposter`. The stand-ins it builds keep their
+`/imposter-<name>` names. If you installed the plugin before, remove the old one first: `claude plugin uninstall
+imposter-colleague@wan-huiyan-imposter-colleague`, then `claude plugin marketplace remove wan-huiyan-imposter-colleague`,
+then install as above. `marketplace add` alone keeps the old cached name.
 
 Then, in any Claude Code session: `/clone-an-imposter build a stand-in for <name>`.
 
@@ -71,7 +86,7 @@ Every claim in the profile carries a dated quote or a log line; anything else is
 
 | Step | What happens | Time |
 |---|---|---|
-| 1. List sources | Your DM, group chats, shared channels, a work log you both appear in (audit log, Git history, ticket tracker), then every call and email in them, each marked read in full, summary only or not read | 5 min |
+| 1. List sources | Your DM, group chats, shared channels, a work log you both appear in (Git history, ticket tracker; a cloud audit log only if you ask), then every call and email in them, each marked read in full, summary only or not read | 5 min |
 | 2. Read | One reader per source, each returning the same five lists: does, does not, good questions, deflected, tone | 30–45 min |
 | 3. Merge | A fresh agent merges the lists, keeping disagreements between sources visible | 10 min |
 | 4. Check | Evidence check (opens the original behind every past decision: is the quote real, was it their idea, is it their view?), then fairness check (would they call it unfair?), then a search for leftovers of anything corrected | 20–30 min |
@@ -80,6 +95,7 @@ Every claim in the profile carries a dated quote or a log line; anything else is
 
 ## Ground rules the skill enforces
 
+- **Check that you are allowed to.** Workplace policy and privacy law come first.
 - **Tell the colleague first.** If they say no, stop. Show them the profile if they ask; delete it if they ask.
 - **Private.** The profile never goes in a repo or a shared folder. Share this skill, never your `imposter-<name>` folder.
 - **It never speaks for them.** No messages sent, no "X says…" in decks or tickets, never a stand-in for their approval.
@@ -96,7 +112,7 @@ Every claim in the profile carries a dated quote or a log line; anything else is
 ## Requirements
 
 - Claude Code with a chat connector (Slack or Teams), or exported chats saved as files.
-- Read access to at least one work log you both appear in.
+- Read access to at least one work log you both appear in (Git history or a ticket tracker is enough).
 - Subagents (the Agent tool) make step 2 faster, but you can also read the sources one at a time. The step 6 blind test needs them (or separate `claude -p` runs).
 
 ## Related
@@ -106,7 +122,8 @@ Every claim in the profile carries a dated quote or a log line; anything else is
 
 ## Version history
 
-- **0.7.0** (2026-12-23): lessons from building, checking and re-testing eight stand-ins. The evidence check opens the original message or transcript behind every past decision: of 163 checked, 126 needed a correction although the profiles had already passed a check against the notes. The most common error was an idea or a view credited to the wrong person. Also new since 0.4.0: a step-by-step scan of cloud and GitHub work with fairness rules, three independent answers per blind question, how to tell why a blind test failed, a limit on live queries in tests, and how to keep a stand-in fresh after each call or email. (0.4.1 to 0.6.0 were used privately; their changelog is in `SKILL.md`.)
+- **0.8.0** (2026-12-23): cloud audit log scans are off unless you ask for them. A workplace-policy warning, in the README and in the skill's ground rules.
+- **0.7.0** (2026-12-23): lessons from building, checking and re-testing eight stand-ins. The evidence check opens the original message or transcript behind every past decision: it found errors in profiles that had already passed a check against the notes. The most common error was an idea or a view credited to the wrong person. Also new since 0.4.0: a step-by-step scan of cloud and GitHub work with fairness rules, three independent answers per blind question, how to tell why a blind test failed, a limit on live queries in tests, and how to keep a stand-in fresh after each call or email. (0.4.1 to 0.6.0 were used privately; their changelog is in `SKILL.md`.)
 - **0.4.0** (2026-12-08): step 6 builds on nuwa-skill's validation playbook. A blind task test against a generic answer (one fabricated case or quote fails it), a boundary question no source covers, and the test questions moved out of `profile.md` into `tests.md`, which the stand-in never opens. Live-state expected answers name the check, never a dated value. Optional dated case cards in "How they reason".
 - **0.3.0** (2026-11-26): renamed from `imposter-colleague`. From `imposter-client`: raw transcripts over AI summaries, an impersonation brief in the profile, fixed test questions re-asked after each refresh, a backup before each refresh, pre-reading a draft in a fresh subagent, reader count and tier stated before launching.
 - **0.2.0** (2026-11-25): first shared version. Steps for someone new, ground rules on consent and privacy, examples from a pilot stand-in for a data engineer.
