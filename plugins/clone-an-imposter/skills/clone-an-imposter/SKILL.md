@@ -12,7 +12,7 @@ description: |
   audit log and GitHub work). Formerly imposter-colleague. Not for clients (use imposter-client) and never for
   speaking to anyone as that person.
 author: "Huiyan Wan, built with Claude (Anthropic)"
-version: 0.7.0
+version: 0.8.0
 date: 2026-12-23
 ---
 
@@ -31,7 +31,8 @@ Examples below come from **the pilot**: a stand-in built for a data engineer who
 a marketing platform and a data warehouse.
 
 **Before you start, you need:** a chat connector in Claude Code (Slack or Teams) or an export of the chats saved in a
-folder; read access to at least one work log you both appear in (cloud audit log, Git history, ticket tracker); and, if
+folder; read access to at least one work log you both appear in (Git history or a ticket tracker; a cloud audit log
+only if you ask for it, Step 2); and, if
 you have them, your calendar, email and meeting transcripts.
 Time: about 90 minutes the first time, most of it waiting for readers and test agents. Refreshing later: 15 minutes.
 
@@ -47,6 +48,9 @@ already checked.
 - **Tell them.** Before you build it, tell the colleague you are making a private stand-in from your chats to cut down
   your questions to them. If they say no, stop. Tell them again at each refresh. If they ask, show them the profile
   (remove anything quoting other people first), and delete it, with every `profile.md.bak-*` backup, if they ask.
+- **Check that you are allowed to.** A written profile of a named person, built from their messages or activity logs,
+  may be restricted by your employer's rules and by privacy law where you work. Say this to the user once, before
+  reading anything, and stop if they say it is not allowed.
 - **Private, always.** The profile lives in `~/.claude/skills/`, never in a repo and never in a folder other people can
   open (a personal backup is fine). Repos get mirrored and shared; notes about a colleague should not travel with them.
   Do not share your `imposter-<name>` folder; share this skill instead, so others build their own.
@@ -76,7 +80,7 @@ Write down, for this one colleague:
 | Calls they spoke on | weekly project call | meeting transcripts, found through the calendar and shared drive | Their reasons, in their own words |
 | Emails from them | replies to your questions | mail connector, or an export | Decisions, definitions, hand-offs |
 | Shared channels | the client project channel | same | What they announce as done; what they own in public |
-| **Work logs** | cloud audit log, Git history, ticket assignees | e.g. `gcloud logging read` filtered on their email; `git log --author=<email>`; a tracker search on assignee | What they actually built and changed, with dates |
+| **Work logs** | Git history, ticket assignees; a cloud audit log only if you ask (Step 2) | `git log --author=<email>`; a tracker search on assignee; if asked for, `gcloud logging read` filtered on their email | What they actually built and changed, with dates |
 | Your own notes | meeting notes, a project memory file | files | Context you already have |
 
 The work log is what makes the profile trustworthy. Chat says what people *think* they own; the log says what they
@@ -116,6 +120,12 @@ settings inside a third-party tool) leave no log entry. Without this line the re
 silence.
 
 **How to scan cloud and GitHub work (added 2026-12-13, from four stand-ins):**
+
+**Cloud logs are off unless the user asks.** Points 1 to 3 read records of what a named person did in your employer's
+systems. Run them only when the user asks for it (for example "scan their cloud audit log") and says workplace policy
+allows reading those logs for this purpose. Otherwise start at point 4, and list cloud logs as not scanned in the
+profile's gaps.
+
 1. Find the projects first: run `gcloud projects get-iam-policy` on every project you can see and keep those that
    name the colleague. Group memberships hide individuals, so this is a floor.
 2. Pull the admin audit log per project filtered on their email over 400 days, in time slices of about 50 days,
@@ -166,8 +176,8 @@ the fairness check on its result, because the corrections themselves can read un
    word while the card around it is wrong. For each card ask: did *they* have the idea, or a colleague? Is the quoted
    reason their reason for that choice? Is it *their* view, or one they say other people hold and then answer? Is the
    outcome real, and is there one the card misses? Is one event told as a
-   habit? Has the route changed since? On 2026-12-23, 163 cards from eight stand-ins were checked this way: 126 needed
-   a correction, although every profile had already passed a check against the reader files. Give one agent at most 18 cards (use more agents for a long
+   habit? Has the route changed since? A check against the reader files cannot see a mistake the readers made, so a
+   profile can pass that check and still hold wrong cards. Give one agent at most 18 cards (use more agents for a long
    profile), on your strongest model, with the same chat, email, ticket and log access the readers had, and have it list
    any original it could not open. Do this before deleting the reader files:
    they hold the locators.
@@ -212,7 +222,7 @@ Sections that earned their place in the pilot:
   window) and **others who built in the same projects**, each line naming that person (and their stand-in, if you
   have one). Where a test shows the stand-in turning a log row into an ownership claim, add a "how to say it" line
   under that row with the exact log verbs. To check that this section earns its place, run Step 6c, point 4.
-- **Live checks:** the read-only commands that answer "is it running / fresh / empty / who built it". Write the
+- **Live checks:** the read-only commands that answer "is it running / fresh / empty / who built it" (the last one from Git or the tracker; from cloud logs only as in Step 2). Write the
   *command*, never the answer (a schedule or a count goes stale; the command does not). Before a check reports that a
   table holds nothing, it reads the table's newest row date; and the start date of your own query is never the date
   something began. One test answer made both mistakes.
@@ -411,7 +421,7 @@ or the stand-in's `SKILL.md` to fix one failed answer.
 A stand-in goes stale quietly: people change roles, systems get handed over. Refresh when an answer turns out wrong,
 when their role changes, or every couple of months: tell them, back up the profile and the stand-in's `SKILL.md`
 (`profile.md.bak-YYYY-MM-DD`, `SKILL.md.bak-YYYY-MM-DD`),
-re-read chats since the built date, re-run the log check, add new dated lines, mark old lines superseded instead of
+re-read chats since the built date, re-run the log check (cloud logs only as in Step 2), add new dated lines, mark old lines superseded instead of
 deleting them (inline, where the stand-in reads them, e.g. "*Superseded <date>: 'What the logs show they built'
 shows two commits by them*", because a stand-in that reads the old line before the new section repeats it), re-ask the four fixed questions in `tests.md` (Step 6b), and log it in the changelog. After a big
 refresh, run the blind task test (Step 6a) again.
@@ -481,7 +491,7 @@ live-state expected answer as the check to run, add a boundary question, and add
   with the dated steps usually fixes it.
 
 - **Quotes that match, cards that don't (2026-12-23).** Checking against the reader files fixed
-  dozens of lines, but could not see errors the readers had made; opening the originals then corrected three cards in four. The usual errors: an idea credited to the person when a
+  dozens of lines, but could not see errors the readers had made; opening the originals then found more. The usual errors: an idea credited to the person when a
   colleague had it first, a reason that belonged to another decision, a planned outcome told as a real one. "Nothing
   fabricated" in the blind test cannot catch this, because its grader checks against the profile and the reader files, which share the same
   mistake. See Step 4.
@@ -559,3 +569,5 @@ These happened with AI clients (stand-ins for client people reviewing a deck); t
   a blind test failed before changing anything, a limit on live queries, a budget for re-tests, and test the version
   people will use. "Keeping it true" covers a refresh that runs by itself. New traps: someone else's objection told as
   theirs; an altered quote. Real people's phrases in older traps are now paraphrased.
+- 0.8.0, 2026-12-23: cloud audit log and warehouse job-history scans are off unless the user asks for them. New ground
+  rule: tell the user that workplace policy and privacy law may restrict building a profile, before reading anything.
