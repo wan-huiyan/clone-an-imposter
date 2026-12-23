@@ -71,10 +71,10 @@ Every claim in the profile carries a dated quote or a log line; anything else is
 
 | Step | What happens | Time |
 |---|---|---|
-| 1. List sources | Your DM, group chats, shared channels, a work log you both appear in (audit log, Git history, ticket tracker) | 5 min |
+| 1. List sources | Your DM, group chats, shared channels, a work log you both appear in (audit log, Git history, ticket tracker), then every call and email in them, each marked read in full, summary only or not read | 5 min |
 | 2. Read | One reader per source, each returning the same five lists: does, does not, good questions, deflected, tone | 30–45 min |
 | 3. Merge | A fresh agent merges the lists, keeping disagreements between sources visible | 10 min |
-| 4. Check | Evidence check (is every quote real and dated?) and fairness check (would they call it unfair?) | 15 min |
+| 4. Check | Evidence check (opens the original behind every past decision: is the quote real, was it their idea, is it their view?), then fairness check (would they call it unfair?), then a search for leftovers of anything corrected | 20–30 min |
 | 5. Write | The three files | 10 min |
 | 6. Test | A blind test: the stand-in and a generic "<role> at <kind of company>" answer the same real ask, and a grader who cannot tell them apart counts the points only someone who knows the person could make, then checks each against the evidence. The stand-in must clearly win, with nothing made up. Then four fixed questions, re-asked after every refresh, including one no source covers | 30 min |
 
@@ -106,6 +106,7 @@ Every claim in the profile carries a dated quote or a log line; anything else is
 
 ## Version history
 
+- **0.7.0** (2026-12-23): lessons from building, checking and re-testing eight stand-ins. The evidence check opens the original message or transcript behind every past decision: of 163 checked, 126 needed a correction although the profiles had already passed a check against the notes. The most common error was an idea or a view credited to the wrong person. Also new since 0.4.0: a step-by-step scan of cloud and GitHub work with fairness rules, three independent answers per blind question, how to tell why a blind test failed, a limit on live queries in tests, and how to keep a stand-in fresh after each call or email. (0.4.1 to 0.6.0 were used privately; their changelog is in `SKILL.md`.)
 - **0.4.0** (2026-12-08): step 6 builds on nuwa-skill's validation playbook. A blind task test against a generic answer (one fabricated case or quote fails it), a boundary question no source covers, and the test questions moved out of `profile.md` into `tests.md`, which the stand-in never opens. Live-state expected answers name the check, never a dated value. Optional dated case cards in "How they reason".
 - **0.3.0** (2026-11-26): renamed from `imposter-colleague`. From `imposter-client`: raw transcripts over AI summaries, an impersonation brief in the profile, fixed test questions re-asked after each refresh, a backup before each refresh, pre-reading a draft in a fresh subagent, reader count and tier stated before launching.
 - **0.2.0** (2026-11-25): first shared version. Steps for someone new, ground rules on consent and privacy, examples from a pilot stand-in for a data engineer.
