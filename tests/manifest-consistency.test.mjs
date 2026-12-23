@@ -118,3 +118,16 @@ describe("anonymity of the shared skill", () => {
     assert.deepEqual(hits("a stand-in for Zzcanary on the project"), ["zzcanary"]);
   });
 });
+
+describe("safeguards a stranger needs", () => {
+  it("cloud log scans are off unless the user asks", () => {
+    assert.match(skillMd, /\*\*Cloud logs are off unless the user asks\.\*\*/);
+    assert.ok(skillMd.indexOf("Cloud logs are off unless the user asks") < skillMd.indexOf("Pull the admin audit log"),
+      "the opt-in has to be read before the scan steps");
+  });
+  it("the skill and the README warn about workplace policy and privacy law", () => {
+    assert.match(skillMd, /privacy law/);
+    assert.ok(readme.indexOf("Check your workplace policy first") > 0);
+    assert.ok(readme.indexOf("Check your workplace policy first") < readme.indexOf("## Why"));
+  });
+});
