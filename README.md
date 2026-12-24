@@ -132,6 +132,7 @@ These are written instructions; no program enforces them.
 
 ## Version history
 
+- **0.8.1** (2026-12-24): updates the bundled description checker. The skill itself is unchanged.
 - **0.8.0** (2026-12-23): cloud audit log scans are off unless you ask for them. A workplace-policy warning, in the README and in the skill's ground rules.
 - **0.7.0** (2026-12-23): lessons from building, checking and re-testing eight stand-ins. The evidence check opens the original message or transcript behind every past decision: it found errors in profiles that had already passed a check against the notes. The most common error was an idea or a view credited to the wrong person. Also new since 0.4.0: a step-by-step scan of cloud and GitHub work with fairness rules, three independent answers per blind question, how to tell why a blind test failed, a limit on live queries in tests, and how to keep a stand-in fresh after each call or email. (0.4.1 to 0.6.0 were used privately; their changelog is in `SKILL.md`.)
 - **0.4.0** (2026-12-08): step 6 builds on nuwa-skill's validation playbook. A blind task test against a generic answer (one fabricated case or quote fails it), a boundary question no source covers, and the test questions moved out of `profile.md` into `tests.md`, which the stand-in never opens. Live-state expected answers name the check, never a dated value. Optional dated case cards in "How they reason".
