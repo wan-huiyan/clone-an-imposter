@@ -12,7 +12,7 @@ description: |
   audit log and GitHub work). Formerly imposter-colleague. Not for clients (use imposter-client) and never for
   speaking to anyone as that person.
 author: "Huiyan Wan, built with Claude (Anthropic)"
-version: 0.8.0
+version: 0.8.1
 date: 2026-12-23
 ---
 

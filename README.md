@@ -9,7 +9,8 @@ have a long chat history with them, and work somewhere that allows this.
 
 **The check:** each stand-in is tested blind against a generic answer for the same job (Step 6 below). If it does not
 clearly win, the skill says to send new judgement calls to the real person. No success rate is published here, because
-the stand-ins this was developed on are private.
+the stand-ins this was developed on are private. Nobody has yet measured how many questions a stand-in saves the
+real person.
 
 > **Check your workplace policy first.** This writes a profile of a named person from their messages. Your employer's
 > rules and privacy law where you work may restrict that. The skill's rules also ask you to tell the colleague before
@@ -27,15 +28,18 @@ the stand-ins this was developed on are private.
 
 Many questions you send a busy colleague are not theirs (what a field *means* is a business question, not one for the
 engineer who imported it), or you could answer them yourself with one command they would have run anyway. A stand-in
-built from their real words filters those out. The questions that are left reach them the way they like: one topic, the
+built from their real words is meant to filter those out. The questions that are left reach them the way they like: one topic, the
 exact table, what you already checked.
 
 A stand-in is only as good as its evidence. A check against reading notes cannot catch a mistake the notes already
 hold, so the skill opens the original message or transcript behind every past decision before it trusts one. When the
 author checked 163 past decisions from eight stand-ins this way on 2026-12-23, 126 needed a correction, although the
-profiles had already passed a check against the notes.
+profiles had already passed a check against the notes. Those stand-ins and their sources are private, so you cannot
+check this figure yourself.
 
 ## Quick start
+
+An invented example:
 
 ```
 You:    /clone-an-imposter build a stand-in for Sam, our data engineer
@@ -86,6 +90,8 @@ Every claim in the profile carries a dated quote or a log line; anything else is
 
 ## How it works
 
+The times are rough estimates, not measurements, and add up to about two hours.
+
 | Step | What happens | Time |
 |---|---|---|
 | 1. List sources | Your DM, group chats, shared channels, a work log you both appear in (Git history, ticket tracker; a cloud audit log only if you ask), then every call and email in them, each marked read in full, summary only or not read | 5 min |
@@ -95,7 +101,9 @@ Every claim in the profile carries a dated quote or a log line; anything else is
 | 5. Write | The three files | 10 min |
 | 6. Test | A blind test: the stand-in and a generic "<role> at <kind of company>" answer the same real ask, and a grader who cannot tell them apart counts the points only someone who knows the person could make, then checks each against the evidence. The stand-in must clearly win, with nothing made up. Then four fixed questions, re-asked after every refresh, including one no source covers | 30 min |
 
-## Ground rules the skill enforces
+## Ground rules the skill gives Claude
+
+These are written instructions; no program enforces them.
 
 - **Check that you are allowed to.** Workplace policy and privacy law come first.
 - **Tell the colleague first.** If they say no, stop. Show them the profile if they ask; delete it if they ask.
@@ -124,6 +132,7 @@ Every claim in the profile carries a dated quote or a log line; anything else is
 
 ## Version history
 
+- **0.8.1** (2026-12-24): updates the bundled description checker. The skill itself is unchanged.
 - **0.8.0** (2026-12-23): cloud audit log scans are off unless you ask for them. A workplace-policy warning, in the README and in the skill's ground rules.
 - **0.7.0** (2026-12-23): lessons from building, checking and re-testing eight stand-ins. The evidence check opens the original message or transcript behind every past decision: it found errors in profiles that had already passed a check against the notes. The most common error was an idea or a view credited to the wrong person. Also new since 0.4.0: a step-by-step scan of cloud and GitHub work with fairness rules, three independent answers per blind question, how to tell why a blind test failed, a limit on live queries in tests, and how to keep a stand-in fresh after each call or email. (0.4.1 to 0.6.0 were used privately; their changelog is in `SKILL.md`.)
 - **0.4.0** (2026-12-08): step 6 builds on nuwa-skill's validation playbook. A blind task test against a generic answer (one fabricated case or quote fails it), a boundary question no source covers, and the test questions moved out of `profile.md` into `tests.md`, which the stand-in never opens. Live-state expected answers name the check, never a dated value. Optional dated case cards in "How they reason".
