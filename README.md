@@ -31,7 +31,9 @@ built from their real words filters those out. The questions that are left reach
 exact table, what you already checked.
 
 A stand-in is only as good as its evidence. A check against reading notes cannot catch a mistake the notes already
-hold, so the skill opens the original message or transcript behind every past decision before it trusts one.
+hold, so the skill opens the original message or transcript behind every past decision before it trusts one. When the
+author checked 163 past decisions from eight stand-ins this way on 2026-12-23, 126 needed a correction, although the
+profiles had already passed a check against the notes.
 
 ## Quick start
 
